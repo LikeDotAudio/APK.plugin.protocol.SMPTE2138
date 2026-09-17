@@ -1,11 +1,11 @@
 [package]
-workspace = "../.."
+workspace = "../../APK:plugins:Build/SRC"
 name = "apkaudio-smpte2138"
 version = "0.1.0"
 edition.workspace = true
 
 [dependencies]
-apkaudio-contracts = { path = "../../contracts/rust" }
+apkaudio-contracts = { path = "../../APK:BareMetal/SRC/contracts/rust" }
 
 # NOT optional, since PLAN-883.01. The codec's recipe in `codec::parameter_for`
 # is plain Rust over prost-generated types and `self_test` asserts it without an
