@@ -16,7 +16,7 @@ Checked 2026-10-30: 8 passed; the `python` build finishes.
 
 | Destination | How |
 |---|---|
-| `node-baremetal:local` (container `Node-BareMetal`) | `NODE.BareMetal/Docker/Dockerfile` copies `LIBRARY/LIB.SMPTE2138/SRC` and installs `protobuf-compiler`; linked with `python` into oaRustCore, which `apkaudio-orchestrator` depends on. `config.ini` is staged to `/app/APK:DOCKERS/APK:BareMetal/LIB.SMPTE2138/config.ini`. |
+| `node-baremetal:local` (container `Node-BareMetal`) | `NODE.BareMetal/Docker/Dockerfile` copies `LIBRARY/LIB.SMPTE2138/SRC` and installs `protobuf-compiler`; compiled as a member of the plugin workspace; oaRustCore no longer links it. `config.ini` is staged to `/app/APK:DOCKERS/APK:BareMetal/LIB.SMPTE2138/config.ini`. |
 | plugin builder image (`DISCOVERY.Engine/Docker/Dockerfile`) | compiled as a workspace member (also installs `protobuf-compiler`); no plugin binary uses it |
 | GitHub | `https://github.com/LikeDotAudio/APK.plugin.protocol.SMPTE2138.git`, a monorepo submodule; pushed by `.apk.scripts/deploy_all.py` |
 

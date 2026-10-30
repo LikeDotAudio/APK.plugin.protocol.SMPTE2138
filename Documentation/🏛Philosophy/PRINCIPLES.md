@@ -14,5 +14,5 @@ The principles `apkaudio-smpte2138` keeps, each pointed at the code that keeps i
 
 ## Where the code falls short
 
-- **A codec nobody calls.** oaRustCore mounts it as `smpte2138_codec` / `oaST2138Codec_rs` (`NODE.BareMetal/SRC/Core/CORE:engine:RUST/lib.rs`), but no Python in the tree imports it; there is no Catena (gRPC) client or server here.
+- **A codec nobody calls.** The Python surface is not mounted: oaRustCore dropped it, because no Python under `PODS/` imported it (`NODE.BareMetal/SRC/Core/CORE:engine:RUST/lib.rs`, the "NOT MOUNTED" comment), and no Cargo.toml in the tree enables the `python` feature. A Python caller re-adds the dependency with `features = ["python"]` and its `add_submodule!` in the same commit as the import; there is no Catena (gRPC) client or server here.
 - **The decoder narrows.** `decode_parameter` returns `name` (the `en` string, else the first), `type` and a FLOAT32 `value`; every other `Param` field a device sets is dropped (`codec.rs:54–79`).

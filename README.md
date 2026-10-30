@@ -5,8 +5,8 @@ SMPTE ST 2138 (Catena / protobuf), as a Rust library: the seven ST 2138 `.proto`
 | | |
 |---|---|
 | **Recipe** | none — a library, not a container: it is linked into the binaries that use it |
-| **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.plugin.protocol.SMPTE2138.git) — crate `apkaudio-smpte2138` (feature `python` for oaRustCore); `proto/` and `build.rs` — prost-build, so every build needs `protoc` |
-| **Used by** | oaRustCore (`PODS/POD.THICK/NODE.BareMetal/SRC/Core/CORE:engine:RUST/lib.rs`), which mounts the codec as the Python submodule `smpte2138_codec` (`oaST2138Codec_rs`); a member of the plugin workspace. Both images that build it — `NODE.BareMetal/Docker/Dockerfile` and `DISCOVERY.Engine/Docker/Dockerfile` — install `protobuf-compiler` |
+| **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.plugin.protocol.SMPTE2138.git) — crate `apkaudio-smpte2138` (opt-in feature `python`; nothing enables it); `proto/` and `build.rs` — prost-build, so every build needs `protoc` |
+| **Used by** | no crate depends on it; oaRustCore no longer mounts `smpte2138_codec`. A member of the plugin workspace. Both images that build it — `NODE.BareMetal/Docker/Dockerfile` and `DISCOVERY.Engine/Docker/Dockerfile` — install `protobuf-compiler` |
 | **Workspace** | `PODS/POD.THICK/DISCOVERY.Engine/SRC/Cargo.toml` (shared `target/` at the repository root) |
 | **Family / Category** | LIBRARY — protocol codec; no MQTT client, no socket, no port |
 
