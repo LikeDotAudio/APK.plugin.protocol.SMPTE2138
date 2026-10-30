@@ -42,8 +42,8 @@ impl St2138Codec {
         St2138Codec
     }
 
-    fn encode_parameter(&self, py: Python<'_>, name: String, _value_f32: f32) -> PyResult<Py<PyAny>> {
-        let parameter = parameter_for(name);
+    fn encode_parameter(&self, py: Python<'_>, name: String, value_f32: f32) -> PyResult<Py<PyAny>> {
+        let parameter = parameter_for(name, value_f32);
 
         let mut buf = Vec::new();
         parameter.encode(&mut buf).map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
@@ -55,7 +55,7 @@ impl St2138Codec {
         let parameter = st2138::Param::decode(data).map_err(|e| PyErr::new::<pyo3::exceptions::PyRuntimeError, _>(e.to_string()))?;
         
         let dict = PyDict::new_bound(py);
-        if let Some(name) = parameter.name {
+        if let Some(name) = &parameter.name {
             if let Some(en_text) = name.display_strings.get("en") {
                 dict.set_item("name", en_text)?;
             } else {
@@ -66,7 +66,12 @@ impl St2138Codec {
             }
         }
         dict.set_item("type", parameter.r#type)?;
-        
+        // The number, when the sender put one there: `value_of` reads the
+        // FLOAT32 kind this codec writes and nothing else.
+        if let Some(value) = value_of(&parameter) {
+            dict.set_item("value", value)?;
+        }
+
         Ok(dict)
     }
 }
@@ -75,11 +80,11 @@ impl St2138Codec {
 /// statements inside a `#[pymethods]` body -- so the shape can be asserted
 /// without an interpreter.
 ///
-/// It carries a name in `en` and the type `FLOAT32`, and nothing else. Note
-/// what it does NOT carry: `value`. `encode_parameter` takes a float and names
-/// the argument `_value_f32`; ST 2138 has a `Param.value` field for it, and
-/// this recipe leaves it empty, so the number never reaches a byte.
-fn parameter_for(name: String) -> st2138::Param {
+/// It carries a name in `en`, the type `FLOAT32` and the number itself in
+/// `Param.value` (field 6, kind `float32_value`). Until LOOSE-smpte2138-codec the
+/// float handed to `encode_parameter` was named `_value_f32` and never read, so a
+/// device was told a float parameter existed and never what it read.
+fn parameter_for(name: String, value: f32) -> st2138::Param {
     let mut parameter = st2138::Param::default();
     let mut poly_text = st2138::PolyglotText::default();
     let mut display_strings = HashMap::new();
@@ -87,7 +92,20 @@ fn parameter_for(name: String) -> st2138::Param {
     poly_text.display_strings = display_strings;
     parameter.name = Some(poly_text);
     parameter.r#type = st2138::ParamType::Float32 as i32;
+    parameter.value = Some(st2138::Value {
+        kind: Some(st2138::value::Kind::Float32Value(value)),
+    });
     parameter
+}
+
+/// The FLOAT32 a `Param` carries, or `None` when its value is empty or of
+/// another kind. The decoder's half of `parameter_for`.
+#[cfg_attr(not(any(feature = "python", test)), allow(dead_code))]
+fn value_of(parameter: &st2138::Param) -> Option<f32> {
+    match parameter.value.as_ref()?.kind.as_ref()? {
+        st2138::value::Kind::Float32Value(value) => Some(*value),
+        _ => None,
+    }
 }
 
 #[cfg(feature = "python")]
@@ -106,8 +124,7 @@ mod tests {
     //! files at build time.
     //!
     //! They pin the codec's recipe rather than certify it against a Catena
-    //! device. Two of them pin an absence: the float argument reaches no byte,
-    //! and the seventh `.proto` generates nothing.
+    //! device. One pins an absence: the seventh `.proto` generates nothing.
 
     use super::*;
 
@@ -143,7 +160,7 @@ mod tests {
     fn a_parameter_round_trips_with_its_english_name_and_its_type() {
         let encoded = {
             let mut bytes = Vec::new();
-            parameter_for("Fader 1".to_string()).encode(&mut bytes).unwrap();
+            parameter_for("Fader 1".to_string(), -6.5).encode(&mut bytes).unwrap();
             bytes
         };
         let decoded = st2138::Param::decode(&encoded[..]).expect("prost decodes what prost encoded");
@@ -153,42 +170,46 @@ mod tests {
             decoded.name.as_ref().unwrap().display_strings.get("en"),
             Some(&"Fader 1".to_string())
         );
+        assert_eq!(value_of(&decoded), Some(-6.5), "the number survives the wire");
         // The name is a language map, and this codec only ever writes one key.
         assert_eq!(decoded.name.unwrap().display_strings.len(), 1);
     }
 
     #[test]
-    fn the_float_argument_reaches_no_byte_of_the_wire() {
-        // `encode_parameter(name, value)` names its second argument
-        // `_value_f32` and never reads it. `Param.value` is field 6 of the
-        // message and stays empty, so a device is told a float parameter
-        // exists and is never told what it reads.
-        let parameter = parameter_for("Fader 1".to_string());
-        assert!(parameter.value.is_none(), "no value is encoded");
+    fn the_float_argument_is_field_6_on_the_wire() {
+        // `encode_parameter(name, value)` puts `value` in `Param.value` as a
+        // FLOAT32 kind. Two different numbers make two different encodings,
+        // and the bytes are longer than a Param with no value at all.
+        let encode = |parameter: st2138::Param| {
+            let mut bytes = Vec::new();
+            parameter.encode(&mut bytes).unwrap();
+            bytes
+        };
+        let half = encode(parameter_for("Fader 1".to_string(), 0.5));
+        let quarter = encode(parameter_for("Fader 1".to_string(), 0.25));
+        assert_ne!(half, quarter, "the value is in the bytes");
 
-        let mut bytes = Vec::new();
-        parameter.encode(&mut bytes).unwrap();
-        let decoded = st2138::Param::decode(&bytes[..]).unwrap();
-        assert!(decoded.value.is_none());
+        let mut without = parameter_for("Fader 1".to_string(), 0.5);
+        without.value = None;
+        assert!(half.len() > encode(without).len());
 
-        // What the wire WOULD look like if it were set, for the diff on the day
-        // it is: field 6, one f32.
-        let mut with_value = parameter_for("Fader 1".to_string());
-        with_value.value = Some(st2138::Value {
-            kind: Some(st2138::value::Kind::Float32Value(0.5)),
+        let decoded = st2138::Param::decode(&half[..]).unwrap();
+        assert_eq!(value_of(&decoded), Some(0.5));
+        // Another kind is not read as a float.
+        let mut text = decoded;
+        text.value = Some(st2138::Value {
+            kind: Some(st2138::value::Kind::StringValue("0.5".into())),
         });
-        let mut other = Vec::new();
-        with_value.encode(&mut other).unwrap();
-        assert!(other.len() > bytes.len(), "the value is bytes that are not being sent");
+        assert_eq!(value_of(&text), None);
     }
 
     #[test]
-    fn the_recipe_sets_two_fields_and_leaves_the_rest_at_their_defaults() {
-        // `decode_parameter` reads back only `name` and `type`, so anything a
-        // device sets in the other nine fields is dropped on the way to Python.
-        // This states what the encoder writes; the decoder's half of the same
-        // narrowing needs an interpreter to exercise and is not covered here.
-        let parameter = parameter_for("Gain".to_string());
+    fn the_recipe_sets_three_fields_and_leaves_the_rest_at_their_defaults() {
+        // `decode_parameter` reads back only `name`, `type` and a FLOAT32
+        // `value`, so anything a device sets in the other fields is dropped on
+        // the way to Python. This states what the encoder writes; the decoder's
+        // half of the same narrowing needs an interpreter to exercise.
+        let parameter = parameter_for("Gain".to_string(), 0.0);
 
         assert!(!parameter.read_only);
         assert_eq!(parameter.widget, "");
@@ -203,14 +224,11 @@ mod tests {
 
 /// The parameter recipe, asserted, for `crate::self_test`.
 ///
-/// It checks the two things `parameter_for`'s own doc comment says are true:
-/// the name reaches `en`, and the type is FLOAT32. It also checks the thing
-/// that comment warns about -- `value` is empty, so a number handed to
-/// `encode_parameter` never reaches a byte. That is a KNOWN gap, recorded here
-/// as a fact rather than a failure, so a run does not go red for a defect the
-/// crate already documents.
+/// It checks the three things `parameter_for`'s doc comment says are true: the
+/// name reaches `en`, the type is FLOAT32, and the number handed in comes back
+/// out of `Param.value`.
 pub(crate) fn self_test_parameters() -> Result<(), String> {
-    let parameter = parameter_for("APK Gain".to_string());
+    let parameter = parameter_for("APK Gain".to_string(), -3.0);
     let name = parameter
         .name
         .as_ref()
@@ -223,5 +241,10 @@ pub(crate) fn self_test_parameters() -> Result<(), String> {
     if parameter.r#type != st2138::ParamType::Float32 as i32 {
         return Err(format!("the type is {} and not FLOAT32", parameter.r#type));
     }
-    Ok(())
+    let value = value_of(&parameter);
+    if value == Some(-3.0) {
+        Ok(())
+    } else {
+        Err(format!("the value reached the wire as {value:?}, not -3.0"))
+    }
 }
