@@ -12,17 +12,20 @@ SMPTE ST 2138 (Catena / protobuf), as a Rust library: the seven ST 2138 `.proto`
 
 Was `APK:BareMetal/PLUGINS/PLUGIN:protocol:SMPTE2138`.
 
+
+**Wiki:** [Documentation/README.md](Documentation/README.md) — principles, architecture and delivery.
+
 ## What it does
 
 | File | What is in it |
 |---|---|
 | `SRC/proto/*.proto` | the SMPTE ST 2138 definitions (SMPTE copyright, BSD-style licence in each file): `menu`, `device`, `service`, `language`, `externalobject`, `param`, `constraint` |
 | `SRC/build.rs` | compiles all seven into `OUT_DIR/st2138.rs`; no service generator, so `service.proto` (only the `CatenaService` gRPC service) emits nothing |
-| `SRC/src/codec.rs` | `st2138::*` (the generated types); `parameter_for(name)` — a `Param` with an `en` name and type `FLOAT32`; `St2138Codec` (feature `python`) — `encode_parameter(name, value)` → bytes, `decode_parameter(bytes)` → `{name, type}` |
+| `SRC/src/codec.rs` | `st2138::*` (the generated types); `parameter_for(name, value)` — a `Param` with an `en` name, type `FLOAT32` and the number in `value`; `value_of(param)` — that number back; `St2138Codec` (feature `python`) — `encode_parameter(name, value)` → bytes, `decode_parameter(bytes)` → `{name, type, value}` |
 | `SRC/src/self_test.rs` | the self test, module name `smpte2138` |
-| `SRC/config.ini` | `[smpte2138]` — `enabled`, `host`, `port` (50051), `topic` |
+| `SRC/config.ini` | `[smpte2138]` — `enabled` (read by the protocol census), `topic` |
 
-What it does **not** do, pinned by tests in `codec.rs`: `encode_parameter` ignores its float — `Param.value` is never set, so the number reaches no byte — and nothing here speaks gRPC or opens port 50051. `enabled`, `host` and `port` are read by nothing in the tree; they ride along in the published config.
+What it does **not** do: speak gRPC or open a socket. Until 2026-10-30 `encode_parameter` ignored its float and `config.ini` carried a `host`/`port` (50051) nothing read; both were fixed under LOOSE-smpte2138-codec, and `codec.rs` now pins the value as field 6 on the wire.
 
 ## On the bus
 
@@ -42,8 +45,8 @@ Checked 2026-10-30: `cargo test -p apkaudio-smpte2138` — 8 passed.
 
 - **Pay the requirement, then assert.** `protoc` was already installed by both images, so `build.rs` stopped gating proto compilation on the `python` feature and the codec check stopped being recorded `skipped` (`SRC/build.rs` header, PLAN-883.01).
 - **Only what needs the interpreter is gated.** `parameter_for` is plain Rust over generated types; only the `St2138Codec` pyclass sits behind `python` (`SRC/src/lib.rs`, `SRC/src/codec.rs`).
-- **Pin the absence.** The tests write down what the codec does not do — the float never reaches the wire, the seventh proto emits nothing — and the ST 2138 wire numbers, so tidying `param.proto` shows up as a red test (`SRC/src/codec.rs`, `mod tests`).
-- **Write the reader first.** No `topic_listen` / `topic_ignore` / `topic_publish` keys, because this crate subscribes to nothing (`SRC/config.ini`, closing comment).
+- **Pin the wire.** The tests write down field 6 carrying the float, that the seventh proto emits nothing, and the ST 2138 wire numbers, so tidying `param.proto` shows up as a red test (`SRC/src/codec.rs`, `mod tests`).
+- **Write the reader first.** No `host` / `port`, and no `topic_listen` / `topic_ignore` / `topic_publish` keys, because nothing reads them (`SRC/config.ini`).
 - **Bake in, don't look up.** The self test reads `config.ini` through `include_str!` and checks the section still names the module (`SRC/src/self_test.rs`).
 
 ---
