@@ -12,7 +12,7 @@
 // The reason for the gate was that `prost-build` 0.12 needs a `protoc` binary on
 // the host, and un-gating makes that a requirement of every default build of this
 // workspace. It already is one: both images that compile this workspace —
-// `APK:BareMetal/Docker/Dockerfile` and `APK:audio:WebPortal/Docker/Dockerfile` —
+// `NODE.BareMetal/Docker/Dockerfile` and `DISCOVERY.Engine/Docker/Dockerfile` —
 // `apt-get install protobuf-compiler`, each naming smpte2138 as the reason, and
 // nothing else in the tree builds these crates. The requirement was already paid
 // for; only the assertion was being withheld.

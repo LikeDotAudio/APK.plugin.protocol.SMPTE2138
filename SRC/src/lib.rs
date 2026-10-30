@@ -23,7 +23,7 @@
 //!
 //! ONE lint is allowed crate-wide and it is not this crate's code:
 //! `unsafe_op_in_unsafe_fn` fires inside pyo3's `#[pymethods]` expansion in
-//! `codec` -- the same one line `Protocol-aes70` and `Protocol-mqtt` carry,
+//! `codec` -- the same one line `PLUGIN.AES70` and `LIB.MQTT` carry,
 //! named rather than blanketed so the compiler keeps reporting everything else.
 #![allow(unsafe_op_in_unsafe_fn)]
 

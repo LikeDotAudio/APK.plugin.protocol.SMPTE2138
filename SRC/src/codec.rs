@@ -9,7 +9,7 @@
 // in NMOS environments.
 
 // pyo3 is optional and enabled only by the `python` feature, so it must not be
-// imported at crate root ungated -- the same note `Protocol-ember` carries. The
+// imported at crate root ungated -- the same note `LIB.EMBER` carries. The
 // prost half below is unconditional: `parameter_for` and the tests read the
 // generated types with no interpreter in the process. PLAN-883.01.
 #[cfg(feature = "python")]
