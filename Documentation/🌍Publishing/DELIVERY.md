@@ -27,6 +27,11 @@ No live URL; on the bus, `APK.audio/System/Protocols/smpte2138/config` (retained
 - No CI runs the tests; the root `.github/workflows/ci.yml` only deploys the web site.
 - A running node picks up a change only after an operator rebuilds `Node-BareMetal`.
 
+## Delivered 2026-10-31: portable file names (no `:` `|` or case twins)
+
+- The monorepo now checks out on Windows and macOS: no tracked name holds `<>:"|?*`, a trailing dot or space, a device name or a case-only twin. Colon folders became dot folders (the POD.x convention).
+- References to the renamed folders updated (`Baremetal.Manager`, `ORCHESTRATOR.hunter.VISA`, `CORE.engine.RUST`). Docs/comments only, no behaviour change.
+
 ## Delivered from the 2026-10-30 audit
 
 - **Fate decided: dormant, not advertised** — `SRC/config.ini` `enabled = false` (with the reason and the revival rule: set it back with the first consumer). README "Used by" says DORMANT. Leaving the DISCOVERY.Engine workspace (so `protoc` stops being a plugin-build requirement for it) lands with the standalone conversion: handoff to DISCOVERY.Engine filed; the orchestrator still reports `/status online` regardless of `enabled` — handoff to NODE.BareMetal filed.
