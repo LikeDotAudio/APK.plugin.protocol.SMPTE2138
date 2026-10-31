@@ -23,7 +23,7 @@ From Rust the generated types are public as `apkaudio_smpte2138::codec::st2138::
 | `SRC/build.rs` | prost-build over all seven into `OUT_DIR/st2138.rs`; no service generator, so `service.proto` (only `CatenaService`) emits nothing |
 | `SRC/src/codec.rs` | `st2138` module; `parameter_for(name, value)` → `Param{name.en, type FLOAT32, value float32}`; `value_of(&Param)`; `St2138Codec` pyclass and `oast2138codec_rs` (feature `python`) |
 | `SRC/src/self_test.rs` | `MODULE = "smpte2138"`; landing spots, `[smpte2138]` section, the parameter recipe |
-| `SRC/config.ini` | `[smpte2138]` — `enabled`, `topic` |
+| `SRC/config.ini` | `[smpte2138]` — `enabled = false` (dormant: no consumer, no process), `topic` |
 
 ## Data flow
 
