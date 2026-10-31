@@ -22,7 +22,7 @@ The SMPTE ST 2138 (Catena) protobuf definitions compiled with prost, plus one `P
 | Boundary Integrity | 3 | prost/pyo3 confined to `codec.rs`; pyo3 behind the `python` feature; the public types are the standard's own (Published Language) |
 | Duplication Control | 3 | one copy of the ST 2138 protos; NODE.BareMetal's `Core/build.rs:5` records that compilation moved here |
 | Testing & Contracts | 2 | 4 codec tests pin `Param.value` as field 6 on the wire + 4 self tests, one command; no consumer to drive a contract |
-| Change management | 2 | DORMANT and `enabled = false`; `0.1.0`, no tags (needs owner) |
+| Change management | 3 | Released and tagged: `smpte2138-v0.1.0` (version 0.1.0); consumers pin the tag |
 Score key: 3 meets the standard · 2 minor gaps · 1 significant gaps · 0 absent / violated.
 
 ## Findings
