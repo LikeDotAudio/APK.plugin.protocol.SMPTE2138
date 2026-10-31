@@ -4,7 +4,7 @@
 
 ## Using it
 
-From Python — only once a caller re-mounts it in oaRustCore with the `python` feature; today it is not mounted: oaRustCore dropped it, because no Python under `PODS/` imported it (`NODE.BareMetal/SRC/Core/CORE:engine:RUST/lib.rs`, the "NOT MOUNTED" comment), and no Cargo.toml in the tree enables the `python` feature. A Python caller re-adds the dependency with `features = ["python"]` and its `add_submodule!` in the same commit as the import:
+From Python — only once a caller re-mounts it in oaRustCore with the `python` feature; today it is not mounted: oaRustCore dropped it, because no Python under `PODS/` imported it (`NODE.BareMetal/SRC/Core/CORE.engine.RUST/lib.rs`, the "NOT MOUNTED" comment), and no Cargo.toml in the tree enables the `python` feature. A Python caller re-adds the dependency with `features = ["python"]` and its `add_submodule!` in the same commit as the import:
 
 ```python
 import oaRustCore
@@ -29,4 +29,4 @@ From Rust the generated types are public as `apkaudio_smpte2138::codec::st2138::
 
 Encode: name + float → `parameter_for` → `prost::Message::encode` → bytes to Python. Decode: bytes → `Param::decode` → dict of `name`, `type`, and `value` when it is a FLOAT32.
 
-`config.ini` is staged by the NODE.BareMetal image build and published retained by the orchestrator at `APK.audio/System/Protocols/smpte2138/config` (`publish_protocol_configs`, `NODE.BareMetal/SRC/Core/ORCHESTRATOR:hunter:VISA/src/mqtt.rs`).
+`config.ini` is staged by the NODE.BareMetal image build and published retained by the orchestrator at `APK.audio/System/Protocols/smpte2138/config` (`publish_protocol_configs`, `NODE.BareMetal/SRC/Core/ORCHESTRATOR.hunter.VISA/src/mqtt.rs`).

@@ -29,7 +29,7 @@ What it does **not** do: speak gRPC or open a socket. Until 2026-10-30 `encode_p
 
 ## On the bus
 
-No MQTT client. The orchestrator (`NODE.BareMetal/SRC/Core/ORCHESTRATOR:hunter:VISA/src/mqtt.rs`) publishes `config.ini` retained at `APK.audio/System/Protocols/smpte2138/config`, with `/status` = `online` and, on a broker the bench owns, `/host`.
+No MQTT client. The orchestrator (`NODE.BareMetal/SRC/Core/ORCHESTRATOR.hunter.VISA/src/mqtt.rs`) publishes `config.ini` retained at `APK.audio/System/Protocols/smpte2138/config`, with `/status` = `online` and, on a broker the bench owns, `/host`.
 
 ## Build and test
 
