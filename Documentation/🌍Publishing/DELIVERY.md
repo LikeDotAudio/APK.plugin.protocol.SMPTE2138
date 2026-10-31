@@ -6,7 +6,7 @@ Needs `protoc` on the host (`apt-get install protobuf-compiler`).
 
 ```sh
 cd PODS/POD.THICK/DISCOVERY.Engine/SRC
-cargo test  -p apkaudio-smpte2138                     # 8 tests: 4 codec, 4 self test
+cargo test  -p apkaudio-smpte2138                     # 8 tests: 4 codec, 4 self test — the one check
 cargo build -p apkaudio-smpte2138 --features python   # the PyO3 half
 ```
 
@@ -26,3 +26,8 @@ No live URL; on the bus, `APK.audio/System/Protocols/smpte2138/config` (retained
 
 - No CI runs the tests; the root `.github/workflows/ci.yml` only deploys the web site.
 - A running node picks up a change only after an operator rebuilds `Node-BareMetal`.
+
+## Delivered from the 2026-10-30 audit
+
+- **Fate decided: dormant, not advertised** — `SRC/config.ini` `enabled = false` (with the reason and the revival rule: set it back with the first consumer). README "Used by" says DORMANT. Leaving the DISCOVERY.Engine workspace (so `protoc` stops being a plugin-build requirement for it) lands with the standalone conversion: handoff to DISCOVERY.Engine filed; the orchestrator still reports `/status online` regardless of `enabled` — handoff to NODE.BareMetal filed.
+- **Tests run per change as one command** — no workflow here (the root CI verifies nothing on purpose); the check is `cargo test -p apkaudio-smpte2138` in `DISCOVERY.Engine/SRC` today, `cargo test` in `SRC/` once standalone (needs `protoc`).
