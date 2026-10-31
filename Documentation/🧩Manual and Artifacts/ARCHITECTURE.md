@@ -1,6 +1,6 @@
 # Architecture — LIB.SMPTE2138
 
-`apkaudio-smpte2138` is SMPTE ST 2138 (Catena, protobuf) as a Rust library in the plugin workspace `PODS/POD.THICK/DISCOVERY.Engine/SRC/Cargo.toml`. No container, no socket, no gRPC.
+`apkaudio-smpte2138` is SMPTE ST 2138 (Catena, protobuf) as a standalone Rust library (`SRC/Cargo.toml`, SDK by tag `sdk-v0.5`); dormant, and not a member of the plugin workspace since 2026-10-30. No container, no socket, no gRPC.
 
 ## Using it
 

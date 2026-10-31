@@ -9,8 +9,8 @@ The SMPTE ST 2138 (Catena) protobuf definitions compiled with prost, plus one `P
 ## Context map
 | Talks to | How (topic / endpoint / file / import) | Relationship |
 |---|---|---|
-| DISCOVERY.Engine workspace | `workspace = "../../../DISCOVERY.Engine/SRC"` (`SRC/Cargo.toml:2`), listed as `../../LIBRARY/LIB.SMPTE2138/SRC` in that workspace's members | Shared build by path |
-| contracts (NODE.BareMetal) | `apkaudio-contracts = { path = "../../../NODE.BareMetal/SRC/contracts/rust" }` (`SRC/Cargo.toml:8`) — used for the self-test report shape | Conformist by path |
+| DISCOVERY.Engine workspace | none since 2026-10-30 — dropped from its members (dormant); builds standalone | — |
+| APK.plugin.SDK `apkaudio-contracts` | Cargo git dependency, tag `sdk-v0.5` (`SRC/Cargo.toml`); patched to the local contracts inside the engine workspace | Conformist (self-test report shape), versioned |
 | Orchestrator (NODE.BareMetal) | publishes `SRC/config.ini` retained at `APK.audio/System/Protocols/smpte2138/config` | Published Language (config only) |
 | protocol census (NODE.BareMetal) | reads `enabled` from `SRC/config.ini` | Customer |
 | Consumers | none — README "Used by: no crate depends on it"; no `apkaudio-smpte2138` reference anywhere else in `PODS/POD.THICK` | — |

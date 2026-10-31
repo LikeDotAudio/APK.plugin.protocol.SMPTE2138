@@ -7,7 +7,7 @@ SMPTE ST 2138 (Catena / protobuf), as a Rust library: the seven ST 2138 `.proto`
 | **Recipe** | none — a library, not a container: it is linked into the binaries that use it |
 | **Source** | `SRC/` (this repository — https://github.com/LikeDotAudio/APK.plugin.protocol.SMPTE2138.git) — crate `apkaudio-smpte2138` (opt-in feature `python`; nothing enables it); `proto/` and `build.rs` — prost-build, so every build needs `protoc` |
 | **Used by** | **DORMANT** (decided 2026-10-30): no crate depends on it; oaRustCore no longer mounts `smpte2138_codec`; `enabled = false` on the bus. It leaves the plugin workspace with its standalone conversion (handoff to DISCOVERY.Engine filed), so the plugin build stops needing `protoc` for it; revive by naming a consumer (e.g. a Catena plugin) that takes it by git tag. Both images that build it — `NODE.BareMetal/Docker/Dockerfile` and `DISCOVERY.Engine/Docker/Dockerfile` — install `protobuf-compiler` |
-| **Workspace** | `PODS/POD.THICK/DISCOVERY.Engine/SRC/Cargo.toml` (shared `target/` at the repository root) |
+| **Workspace** | none — builds standalone (`cargo test` in `SRC/`, needs `protoc`; SDK by tag `sdk-v0.5`); not a DISCOVERY.Engine member since 2026-10-30 (dormant) |
 | **Family / Category** | LIBRARY — protocol codec; no MQTT client, no socket, no port |
 
 Was `APK:BareMetal/PLUGINS/PLUGIN:protocol:SMPTE2138`.
@@ -34,12 +34,12 @@ No MQTT client. The orchestrator (`NODE.BareMetal/SRC/Core/ORCHESTRATOR:hunter:V
 ## Build and test
 
 ```sh
-cd PODS/POD.THICK/DISCOVERY.Engine/SRC
-cargo test -p apkaudio-smpte2138                     # 8 tests: 4 on the codec, 4 on the self test (needs protoc)
-cargo build -p apkaudio-smpte2138 --features python  # the PyO3 half
+cd PODS/POD.THICK/LIBRARY/LIB.SMPTE2138/SRC
+cargo test                     # 8 tests: 4 on the codec, 4 on the self test (needs protoc)
+cargo build --features python  # the PyO3 half
 ```
 
-Checked 2026-10-30: `cargo test -p apkaudio-smpte2138` — 8 passed.
+Checked 2026-10-30: `cargo test` in `SRC/` (standalone) — 8 passed.
 
 ## Philosophy
 

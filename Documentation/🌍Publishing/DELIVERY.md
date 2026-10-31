@@ -5,9 +5,9 @@
 Needs `protoc` on the host (`apt-get install protobuf-compiler`).
 
 ```sh
-cd PODS/POD.THICK/DISCOVERY.Engine/SRC
-cargo test  -p apkaudio-smpte2138                     # 8 tests: 4 codec, 4 self test — the one check
-cargo build -p apkaudio-smpte2138 --features python   # the PyO3 half
+cd PODS/POD.THICK/LIBRARY/LIB.SMPTE2138/SRC
+cargo test                      # 8 tests: 4 codec, 4 self test — the one check
+cargo build --features python   # the PyO3 half
 ```
 
 Checked 2026-10-30: 8 passed; the `python` build finishes.
@@ -16,8 +16,8 @@ Checked 2026-10-30: 8 passed; the `python` build finishes.
 
 | Destination | How |
 |---|---|
-| `node-baremetal:local` (container `Node-BareMetal`) | `NODE.BareMetal/Docker/Dockerfile` copies `LIBRARY/LIB.SMPTE2138/SRC` and installs `protobuf-compiler`; compiled as a member of the plugin workspace; oaRustCore no longer links it. `config.ini` is staged to `/app/APK:DOCKERS/APK:BareMetal/LIB.SMPTE2138/config.ini`. |
-| plugin builder image (`DISCOVERY.Engine/Docker/Dockerfile`) | compiled as a workspace member (also installs `protobuf-compiler`); no plugin binary uses it |
+| `node-baremetal:local` (container `Node-BareMetal`) | `NODE.BareMetal/Docker/Dockerfile` copies `LIBRARY/LIB.SMPTE2138/SRC` (for its `config.ini`); since 2026-10-30 nothing compiles it there (no longer a workspace member); oaRustCore no longer links it. `config.ini` is staged to `/app/APK:DOCKERS/APK:BareMetal/LIB.SMPTE2138/config.ini`. |
+| plugin builder image (`DISCOVERY.Engine/Docker/Dockerfile`) | not built since 2026-10-30 (no longer a workspace member) |
 | GitHub | `https://github.com/LikeDotAudio/APK.plugin.protocol.SMPTE2138.git`, a monorepo submodule; pushed by `.apk.scripts/deploy_all.py` |
 
 No live URL; on the bus, `APK.audio/System/Protocols/smpte2138/config` (retained).
@@ -30,5 +30,5 @@ No live URL; on the bus, `APK.audio/System/Protocols/smpte2138/config` (retained
 ## Delivered from the 2026-10-30 audit
 
 - **Fate decided: dormant, not advertised** — `SRC/config.ini` `enabled = false` (with the reason and the revival rule: set it back with the first consumer). README "Used by" says DORMANT. Leaving the DISCOVERY.Engine workspace (so `protoc` stops being a plugin-build requirement for it) lands with the standalone conversion: handoff to DISCOVERY.Engine filed; the orchestrator still reports `/status online` regardless of `enabled` — handoff to NODE.BareMetal filed.
-- **Tests run per change as one command** — no workflow here (the root CI verifies nothing on purpose); the check is `cargo test -p apkaudio-smpte2138` in `DISCOVERY.Engine/SRC` today, `cargo test` in `SRC/` once standalone (needs `protoc`).
+- **Tests run per change as one command** — no workflow here (the root CI verifies nothing on purpose); the check is `cargo test` in `SRC/` (standalone; needs `protoc`).
 - **Builds from its own repository** — `SRC/Cargo.toml` names no workspace, sets `edition = "2024"` and takes `apkaudio-contracts` from APK.plugin.SDK by tag `sdk-v0.5` (the `.apk.scripts/plugin_standalone.py` shape); `.gitignore` keeps the standalone `Cargo.lock` out. It has left the DISCOVERY.Engine `members` (the dormant decision), so the plugin build no longer compiles it or needs `protoc` for it. Verified: a copy of `SRC/` alone runs `cargo test --offline` green against `sdk-v0.5` (8 tests; needs `protoc`); the check is now `cargo test` in `SRC/`.
