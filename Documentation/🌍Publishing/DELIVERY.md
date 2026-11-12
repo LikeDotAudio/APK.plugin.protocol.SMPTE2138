@@ -41,5 +41,11 @@ No live URL; on the bus, `APK.audio/System/Protocols/smpte2138/config` (retained
 - **SDK repinned to `sdk-v0.7`** (61d2260) — `apkaudio-contracts` by `tag = "sdk-v0.7"`. Verified 2026-10-31: `git archive HEAD:SRC` alone, `cargo test` against GitHub — 8 tests pass (needs `protoc`).
 - **Released `0.2.0` on `sdk-v0.9`, tag `smpte2138-v0.2.0`** (PLAN-3432.01, owner-authorised 2026-10-31) — `SRC/Cargo.toml` bumped 0.1.0 → 0.2.0 (MINOR: the `apkaudio-contracts` it re-exports in its types is now the one from `sdk-v0.9`) and takes the SDK by `tag = "sdk-v0.9"`. The `smpte2138-v0.1.0` release was cut on `sdk-v0.6`, so a consumer would have locked `apkaudio-contracts` twice; the first consumer (none yet — dormant) pins `tag = "smpte2138-v0.2.0"`. Verified 2026-10-31: the tree alone (`git archive`, no `.cargo` patch), `cargo test` in `SRC/` against GitHub — 8 tests pass (needs `protoc`); its lock holds one `apkaudio-contracts`.
 
+## Delivered 2026-11-11 – 2026-11-12
+
+From this repository's own commits (the commit message is the record):
+
+- pin sdk-v2.4 (ROAD-3731: contracts 2.4.0 published) (`1e93e09`)
+
 ## Releases
 - **Released `2.0.0`, tag `v2.0.0`** (2026-11-01, ROAD-3452, the owner's V2) — on `sdk-v2.0` (contracts 2.0.0); every manifest says 2.0.0; GitHub release `v2.0.0`.
