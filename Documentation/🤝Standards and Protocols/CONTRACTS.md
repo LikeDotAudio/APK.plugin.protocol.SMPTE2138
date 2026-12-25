@@ -32,3 +32,29 @@ Module `oast2138codec_rs`, class `St2138Codec`: `encode_parameter(name: str, val
 ## Self test
 
 Checks: `landing_spots_build`, `config_section_still_names_this_module`, `a_parameter_name_maps_onto_the_wire`.
+
+## `service.proto`: `CatenaService` RPCs (declared, no code generated)
+
+`SRC/proto/service.proto:46-85`: `DeviceRequest`, `GetPopulatedSlots`, `ExecuteCommand`, `ExternalObjectRequest`, `ParamInfoRequest`, `SetValue`, `GetValue`, `MultiSetValue`, `UpdateSubscriptions`, `GetParam`, `Connect`, `AddLanguage`, `LanguagePackRequest`, `ListLanguages`, `RefreshToken`, `RevokeAccess`.
+
+## Messages generated
+
+| File | Messages and enums |
+|---|---|
+| `param.proto` | `ParamType`, `ParamInfo`, `DataPayload` (SHA-256 `digest`, `:84`), `Param`, `Value`, `StructValue`, the list types, `Import`, the request and response payloads, `ExecuteCommandPayload`, `Exception`, `CommandResponse`, `Empty` |
+| `device.proto` | `Device`, `DeviceComponent`, `RemoveComponents`, `DeviceRequestPayload`, `ConnectPayload`, `TrapMessage`, `SlotList`, `PushUpdates`, `RefreshTokenPayload`, `ConnectionStatus`, `RevokeAccessPayload`, `RevocationResponse` |
+| `constraint.proto` | `Alarm`, `Constraint` and the range, choice and alarm-table constraints |
+| `menu.proto` | `Menu`, `MenuGroup` |
+| `language.proto` | `LanguagePack`, `LanguagePacks`, `PolyglotText`, `AddLanguagePayload`, `LanguagePackRequestPayload`, `LanguageList`, `Slot` |
+| `externalobject.proto` | `ExternalObjectRequestPayload`, `ExternalObjectPayload` |
+
+The test pins `ParamType` numbers: 0 undefined, 6 FLOAT32, 7 STRING, 33 STRUCT_VARIANT_ARRAY, 50 DATA (`SRC/src/codec.rs:152-156`).
+
+`decode_parameter` uses the `en` name, else the first name; it returns `value` only for a FLOAT32 value, and fails with a Python `RuntimeError` on bad bytes (`codec.rs:54-76`).
+
+Key line: `enabled = false` is at `SRC/config.ini:14`.
+
+## Audit coverage
+
+Read completely: `SRC/Cargo.toml`, `SRC/build.rs`, `SRC/config.ini`, `SRC/src/lib.rs`, `codec.rs`, `self_test.rs`, the seven files in `SRC/proto/`, `.gitignore`.
+Not read: `README.md` and the other pages in `Documentation/`. The protobuf definitions were not compared with the published SMPTE text.
